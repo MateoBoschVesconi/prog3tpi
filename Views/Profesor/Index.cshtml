@@ -1,0 +1,129 @@
+@model BusquedaProfesorViewModel
+@{
+    ViewData["Title"] = "Buscar Profesores";
+}
+
+<h2 class="mb-1">Encontrá tu profe ideal</h2>
+<p class="text-muted mb-4">Buscá profesores particulares por zona, materia y precio.</p>
+
+<!-- ─── Formulario de filtros ─────────────────────────────────────────── -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" asp-controller="Profesor">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Nombre</label>
+                    <input type="text" name="nombre" value="@Model.Nombre"
+                           class="form-control" placeholder="Ej: Laura" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Apellido</label>
+                    <input type="text" name="apellido" value="@Model.Apellido"
+                           class="form-control" placeholder="Ej: García" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Zona</label>
+                    <input type="text" name="zona" value="@Model.Zona"
+                           class="form-control" placeholder="Ej: Palermo" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Materia</label>
+                    <select name="materiaId" class="form-select">
+                        <option value="">Todas</option>
+                        @foreach (var materia in Model.MateriasDisponibles)
+                        {
+                            <option value="@materia.Id"
+                                    selected="@(Model.MateriaId == materia.Id)">
+                                @materia.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Precio máximo</label>
+                    <input type="number" name="precioMaximo" value="@Model.PrecioMaximo"
+                           class="form-control" placeholder="Ej: 1000" min="0" />
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i> Buscar
+                </button>
+                <a asp-action="Index" asp-controller="Profesor" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ─── Resultados ────────────────────────────────────────────────────── -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted">
+        <strong>@Model.Profesores.Count</strong> profesor(es) encontrado(s)
+    </span>
+</div>
+
+@if (!Model.Profesores.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        No se encontraron profesores con los filtros aplicados.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var profesor in Model.Profesores)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-profesor h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center
+                                        justify-content-center me-3"
+                                 style="width:48px; height:48px; font-size:1.2rem; font-weight:bold;">
+                                @profesor.Nombre[0]@profesor.Apellido[0]
+                            </div>
+                            <div>
+                                <h5 class="mb-0">@profesor.NombreCompleto</h5>
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt me-1"></i>@profesor.Zona
+                                </small>
+                            </div>
+                        </div>
+
+                        <p class="text-muted small mb-3">@profesor.Descripcion</p>
+
+                        <div class="mb-3">
+                            @foreach (var materia in profesor.Materias)
+                            {
+                                <span class="badge bg-light text-primary border border-primary badge-materia me-1">
+                                    @materia.Nombre
+                                </span>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-success fs-5">
+                                $@profesor.PrecioHora.ToString("N0") / hora
+                            </span>
+                            <a asp-action="Detalle" asp-controller="Profesor"
+                               asp-route-id="@profesor.Id"
+                               class="btn btn-sm btn-primary">
+                                Ver perfil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
