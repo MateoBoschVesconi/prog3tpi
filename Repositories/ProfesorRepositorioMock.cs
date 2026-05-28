@@ -4,7 +4,7 @@ namespace TP02.Repositories
 {
     public class ProfesorRepositorioMock : IProfesorRepositorio
     {
-        // ─── Datos de materias ────────────────────────────────────────────────
+
         private static readonly List<Materia> _materias = new()
         {
             new Materia { Id = 1, Nombre = "Matemática" },
@@ -15,7 +15,7 @@ namespace TP02.Repositories
             new Materia { Id = 6, Nombre = "Historia" },
         };
 
-        // ─── Datos de profesores ──────────────────────────────────────────────
+
         private static readonly List<Profesor> _profesores = new()
         {
             new Profesor
@@ -24,6 +24,7 @@ namespace TP02.Repositories
                 Nombre = "Laura",
                 Apellido = "García",
                 Email = "laura.garcia@email.com",
+                Edad = 32,
                 PrecioHora = 1200,
                 Zona = "Palermo",
                 Descripcion = "Profesora de Matemática y Física con 10 años de experiencia. Especializada en preparación para ingreso universitario.",
@@ -35,6 +36,7 @@ namespace TP02.Repositories
                 Nombre = "Martín",
                 Apellido = "López",
                 Email = "martin.lopez@email.com",
+                Edad = 28,
                 PrecioHora = 900,
                 Zona = "Belgrano",
                 Descripcion = "Programador con experiencia docente. Enseño Python, C# y desarrollo web desde cero.",
@@ -46,6 +48,7 @@ namespace TP02.Repositories
                 Nombre = "Sofía",
                 Apellido = "Martínez",
                 Email = "sofia.martinez@email.com",
+                Edad = 35,
                 PrecioHora = 1500,
                 Zona = "Recoleta",
                 Descripcion = "Profesora bilingüe de Inglés. Preparación para TOEFL, IELTS y Cambridge.",
@@ -57,6 +60,7 @@ namespace TP02.Repositories
                 Nombre = "Diego",
                 Apellido = "Fernández",
                 Email = "diego.fernandez@email.com",
+                Edad = 29,
                 PrecioHora = 800,
                 Zona = "Palermo",
                 Descripcion = "Licenciado en Química. Apoyo escolar y universitario en Química y Física.",
@@ -68,6 +72,7 @@ namespace TP02.Repositories
                 Nombre = "Ana",
                 Apellido = "Rodríguez",
                 Email = "ana.rodriguez@email.com",
+                Edad = 41,
                 PrecioHora = 700,
                 Zona = "Villa Urquiza",
                 Descripcion = "Profesora de Historia y Geografía. Apoyo escolar primario y secundario.",
@@ -79,6 +84,7 @@ namespace TP02.Repositories
                 Nombre = "Carlos",
                 Apellido = "Pérez",
                 Email = "carlos.perez@email.com",
+                Edad = 30,
                 PrecioHora = 1100,
                 Zona = "Belgrano",
                 Descripcion = "Ingeniero en Sistemas. Clases de Programación y Matemática para nivel universitario.",
@@ -86,7 +92,7 @@ namespace TP02.Repositories
             },
         };
 
-        // ─── Métodos ──────────────────────────────────────────────────────────
+
 
         public List<Profesor> ObtenerTodos() => _profesores;
 
@@ -95,17 +101,26 @@ namespace TP02.Repositories
 
         public List<Materia> ObtenerMaterias() => _materias;
 
-        public List<Profesor> Buscar(string? nombre, string? apellido, string? zona, int? materiaId, decimal? precioMaximo)
+        public List<Profesor> Buscar(string? nombre, string? apellido, string? zona, int? materiaId, decimal? precioMaximo, int? edad = null)
         {
             var resultado = _profesores.AsEnumerable();
 
-            if (!string.IsNullOrWhiteSpace(nombre))
+            if (!string.IsNullOrWhiteSpace(nombre) && string.IsNullOrWhiteSpace(apellido))
+            {
                 resultado = resultado.Where(p =>
-                    p.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase));
+                    p.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase) ||
+                    p.Apellido.Contains(nombre, StringComparison.OrdinalIgnoreCase));
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(nombre))
+                    resultado = resultado.Where(p =>
+                        p.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase));
 
-            if (!string.IsNullOrWhiteSpace(apellido))
-                resultado = resultado.Where(p =>
-                    p.Apellido.Contains(apellido, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrWhiteSpace(apellido))
+                    resultado = resultado.Where(p =>
+                        p.Apellido.Contains(apellido, StringComparison.OrdinalIgnoreCase));
+            }
 
             if (!string.IsNullOrWhiteSpace(zona))
                 resultado = resultado.Where(p =>
@@ -118,6 +133,10 @@ namespace TP02.Repositories
             if (precioMaximo.HasValue)
                 resultado = resultado.Where(p =>
                     p.PrecioHora <= precioMaximo.Value);
+
+            if (edad.HasValue)
+                resultado = resultado.Where(p =>
+                    p.Edad == edad.Value);
 
             return resultado.ToList();
         }

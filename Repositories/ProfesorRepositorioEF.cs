@@ -24,15 +24,22 @@ namespace TP02.Repositories
             _context.Materias.ToList();
 
         public List<Profesor> Buscar(string? nombre, string? apellido, string? zona,
-                                     int? materiaId, decimal? precioMaximo)
+                                     int? materiaId, decimal? precioMaximo, int? edad = null)
         {
             var query = _context.Profesores.Include(p => p.Materias).AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(nombre))
-                query = query.Where(p => p.Nombre.Contains(nombre));
+            if (!string.IsNullOrWhiteSpace(nombre) && string.IsNullOrWhiteSpace(apellido))
+            {
+                query = query.Where(p => p.Nombre.Contains(nombre) || p.Apellido.Contains(nombre));
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(nombre))
+                    query = query.Where(p => p.Nombre.Contains(nombre));
 
-            if (!string.IsNullOrWhiteSpace(apellido))
-                query = query.Where(p => p.Apellido.Contains(apellido));
+                if (!string.IsNullOrWhiteSpace(apellido))
+                    query = query.Where(p => p.Apellido.Contains(apellido));
+            }
 
             if (!string.IsNullOrWhiteSpace(zona))
                 query = query.Where(p => p.Zona.Contains(zona));
@@ -42,6 +49,9 @@ namespace TP02.Repositories
 
             if (precioMaximo.HasValue)
                 query = query.Where(p => p.PrecioHora <= precioMaximo.Value);
+
+            if (edad.HasValue)
+                query = query.Where(p => p.Edad == edad.Value);
 
             return query.ToList();
         }

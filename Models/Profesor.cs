@@ -6,6 +6,7 @@ namespace TP02.Models
         public string Nombre { get; set; }
         public string Apellido { get; set; }
         public string Email { get; set; }
+        public int Edad { get; set; }
         public decimal PrecioHora { get; set; }
         public string Zona { get; set; }
         public string Descripcion { get; set; }

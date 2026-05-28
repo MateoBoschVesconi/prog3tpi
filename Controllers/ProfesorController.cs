@@ -13,7 +13,7 @@ namespace TP02.Controllers
             _repositorio = repositorio;
         }
 
-        // GET: /Profesor
+
         public IActionResult Index(string? nombre, string? apellido, string? zona, int? materiaId, decimal? precioMaximo)
         {
             var vm = new BusquedaProfesorViewModel
@@ -30,7 +30,7 @@ namespace TP02.Controllers
             return View(vm);
         }
 
-        // GET: /Profesor/Detalle/1
+
         public IActionResult Detalle(int id)
         {
             var profesor = _repositorio.ObtenerPorId(id);
